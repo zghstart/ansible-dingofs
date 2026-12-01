@@ -118,7 +118,7 @@
     - name: Check optional 5.3 exporter and gateway scripts
       stat:
         path: "{{ dingo_monitor_observability_assets_dir }}/{{ item }}"
-      loop: [state_exporter.py, obs_gateway.py]
+      loop: [state_exporter.py, obs_gateway.py, runtime_config.py]
       register: _monitor_optional_scripts
       changed_when: false
 
