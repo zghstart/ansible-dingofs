@@ -43,7 +43,7 @@
 
     - name: Stage the source Prometheus configuration
       copy:
-        content: "{{ lookup('file', dingo_monitor_observability_assets_dir ~ '/prometheus/prometheus.yml') | replace('localhost:9090', 'localhost:' ~ dingo_monitor_prometheus_port) | replace('127.0.0.1:19100', '127.0.0.1:' ~ dingo_monitor_discovery_metrics_port) }}\n"
+        content: "{{ lookup('file', dingo_monitor_observability_assets_dir ~ '/prometheus/prometheus.yml') | replace('localhost:9090', 'localhost:' ~ dingo_monitor_prometheus_port) | replace('127.0.0.1:19100', '127.0.0.1:' ~ dingo_monitor_discovery_metrics_port) | replace('127.0.0.1:19102', '127.0.0.1:' ~ dingo_monitor_state_exporter_port) | replace('127.0.0.1:19103', '127.0.0.1:' ~ dingo_monitor_obs_gateway_port) }}\n"
         dest: "{{ _monitor_stage.path }}/prometheus/prometheus.yml"
         mode: "0644"
       changed_when: false
@@ -114,6 +114,30 @@
         mode: preserve
       loop: [target_json.py, grafana/provisioning/dashboards/]
       register: _monitor_other_assets
+
+    - name: Check optional 5.3 exporter and gateway scripts
+      stat:
+        path: "{{ dingo_monitor_observability_assets_dir }}/{{ item }}"
+      loop: [state_exporter.py, obs_gateway.py]
+      register: _monitor_optional_scripts
+      changed_when: false
+
+    - name: Install optional 5.3 exporter and gateway scripts
+      copy:
+        src: "{{ item.stat.path }}"
+        dest: "{{ dingo_monitor_data_dir }}/{{ item.item }}"
+        mode: preserve
+      loop: "{{ _monitor_optional_scripts.results }}"
+      when: item.stat.exists
+
+    - name: Install the state exporter target identity
+      copy:
+        content: >-
+          {{ [{'targets': ['127.0.0.1:' ~ (dingo_monitor_state_exporter_port | string)],
+               'labels': {'cluster': dingofs_cluster_name, 'component': 'state_exporter',
+                          'node': dingo_monitor_central_host}}] | to_nice_json }}
+        dest: "{{ dingo_monitor_data_dir }}/prometheus/data/state-targets.json"
+        mode: "0644"
 
     - name: Install cluster-scoped discovery configuration
       template:

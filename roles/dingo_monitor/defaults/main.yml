@@ -29,6 +29,8 @@ dingo_monitor_observability_assets_dir: ""
 dingo_monitor_discovery_retention_seconds: 3600
 dingo_monitor_discovery_interval: 60
 dingo_monitor_discovery_metrics_port: 19100
+dingo_monitor_state_exporter_port: 19102
+dingo_monitor_obs_gateway_port: 19103
 # Operator-maintained file_sd groups, independent of dynamic discovery.
 dingo_monitor_expected_targets: null
 
@@ -43,10 +45,10 @@ dingo_monitor_node_exporter_port: 9100
 
 dingo_monitor_prometheus_image: "prom/prometheus:v3.13.5"
 dingo_monitor_prometheus_port: 9090
-dingo_monitor_prometheus_retention_time: 7d
+dingo_monitor_prometheus_retention_time: 30d
 dingo_monitor_prometheus_retention_size: 256GB
 
-dingo_monitor_grafana_image: "grafana/grafana:12.2.0"
+dingo_monitor_grafana_image: "grafana/grafana:12.4.15"
 dingo_monitor_grafana_port: 3000
 
 # monitor_sync ships inside the dingofs server image.

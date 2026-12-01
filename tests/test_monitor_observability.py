@@ -62,6 +62,7 @@ class MonitorOverlayTests(unittest.TestCase):
         self.assertEqual(len(self.log.read_text().splitlines()), 3)
         self.assertIn('cluster=test', (self.live/'target.ini').read_text())
         self.assertIn('localhost:29090', (self.live/'grafana/provisioning/datasources/all.yml').read_text())
+        self.assertTrue((self.live/'prometheus/data/state-targets.json').exists())
         # An omitted replacement must preserve the independent inventory.
         del self.vars['dingo_monitor_expected_targets']
         second = self.run_overlay()
